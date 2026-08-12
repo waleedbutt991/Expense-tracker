@@ -141,3 +141,49 @@ input, select {
   border-radius: 4px;
   cursor: pointer;
 }
+
+/* Action Buttons (Filter / Save Income / Save Expense / Loans) */
+.btn-primary,
+.btn-secondary,
+.btn-green,
+.btn-red {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-green,
+.btn-red {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.btn-primary {
+  background: #4f46e5;
+  color: white;
+}
+.btn-primary:hover { opacity: 0.9; }
+
+.btn-secondary {
+  background: #6b7280;
+  color: white;
+}
+.btn-secondary:hover { opacity: 0.9; }
+
+.btn-green {
+  background: #10b981;
+  color: white;
+}
+.btn-green:hover { opacity: 0.9; }
+
+.btn-red {
+  background: #ef4444;
+  color: white;
+}
+.btn-red:hover { opacity: 0.9; }
