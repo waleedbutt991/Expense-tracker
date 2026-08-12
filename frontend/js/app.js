@@ -39,12 +39,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('totalExpenseRs').innerText = `Rs. ${totalExpense.toFixed(2)}`;
                 document.getElementById('netBalanceRs').innerText = `Rs. ${netBalance.toFixed(2)}`;
 
+                // Numbers are ready now — reveal them instead of showing "Rs. 0.00" first.
+                const statsGrid = document.getElementById('statsGrid');
+                if (statsGrid) statsGrid.classList.remove('loading');
+
                 // Auto-Suggest List Generation (Case-Insensitive Deduplication)
                 populateSuggestions('incomeSuggestions', incomes.map(i => i.head_name));
                 populateSuggestions('expenseSuggestions', expenses.map(e => e.item_name));
             }
         } catch (err) {
             console.error("Dashboard Load Error:", err);
+            const statsGrid = document.getElementById('statsGrid');
+            if (statsGrid) statsGrid.classList.remove('loading');
         }
     }
 
