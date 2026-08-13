@@ -13,6 +13,7 @@ class User(Base):
     incomes = relationship("Income", back_populates="owner")
     expenses = relationship("Expense", back_populates="owner")
     loans = relationship("Loan", back_populates="owner")
+    savings = relationship("Savings", back_populates="owner")
 
 class Income(Base):
     __tablename__ = "incomes"
@@ -51,3 +52,16 @@ class Loan(Base):
     user_id = Column(Integer, ForeignKey("users.id"))
 
     owner = relationship("User", back_populates="loans")
+
+class Savings(Base):
+    __tablename__ = "savings"
+
+    id = Column(Integer, primary_key=True, index=True)
+    txn_type = Column(String, nullable=False)   # 'deposit' or 'withdrawal'
+    amount = Column(Float, nullable=False)
+    note = Column(String, default="")
+    status = Column(String, default="cleared")  # deposits: 'cleared' always. withdrawals: 'pending' (owed back) / 'cleared' (redeposited)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    user_id = Column(Integer, ForeignKey("users.id"))
+
+    owner = relationship("User", back_populates="savings")
