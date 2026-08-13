@@ -20,7 +20,7 @@ class Income(Base):
     id = Column(Integer, primary_key=True, index=True)
     head_name = Column(String, nullable=False)
     amount = Column(Float, nullable=False)
-    payment_mode = Column(String, default="cash")  # 'cash' or 'credit'
+    payment_mode = Column(String, default="cash")  # 'cash' or 'bank'
     created_at = Column(DateTime, default=datetime.utcnow)
     user_id = Column(Integer, ForeignKey("users.id"))
 
@@ -33,6 +33,7 @@ class Expense(Base):
     item_name = Column(String, nullable=False)
     amount = Column(Float, nullable=False)
     payment_mode = Column(String, default="cash")  # 'cash' or 'credit'
+    status = Column(String, default="paid")  # 'paid' (cash) / 'pending' (credit, unpaid) / 'cleared' (credit, now paid)
     created_at = Column(DateTime, default=datetime.utcnow)
     user_id = Column(Integer, ForeignKey("users.id"))
 

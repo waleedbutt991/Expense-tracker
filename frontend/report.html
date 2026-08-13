@@ -19,6 +19,11 @@
         th { background: #f8f9fa; }
         .badge-income { color: #28a745; font-weight: bold; }
         .badge-expense { color: #dc3545; font-weight: bold; }
+        .badge-liability { color: #b45309; font-weight: bold; }
+        .badge-cleared { color: #28a745; font-weight: bold; }
+        .filter-bar { margin-bottom: 15px; }
+        .filter-bar label { margin-right: 15px; font-weight: normal; cursor: pointer; }
+        .btn-settle { background: #28a745; color: white; border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 13px; }
     </style>
 </head>
 <body>
@@ -30,6 +35,14 @@
 
         <!-- Date Range Sub-heading -->
         <p id="reportDateRange" style="color: #666; font-weight: bold;"></p>
+
+        <!-- Liability Filter -->
+        <div class="card filter-bar">
+            <label>
+                <input type="checkbox" id="liabilityOnlyToggle">
+                Show only Credit Liabilities (items bought on credit — pending &amp; cleared)
+            </label>
+        </div>
 
         <!-- 1. Head-Wise Grouped Summary -->
         <div class="card">
@@ -58,10 +71,11 @@
                         <th>Name/Head</th>
                         <th>Amount</th>
                         <th>Date</th>
+                        <th>Status</th>
                     </tr>
                 </thead>
                 <tbody id="detailedTableBody">
-                    <tr><td colspan="4" style="text-align:center;">Loading...</td></tr>
+                    <tr><td colspan="5" style="text-align:center;">Loading...</td></tr>
                 </tbody>
             </table>
         </div>

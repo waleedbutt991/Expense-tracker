@@ -12,6 +12,7 @@
         .stat-card { padding: 15px; border-radius: 8px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.1); text-align: center; }
         .stat-card.given { border-left: 5px solid #28a745; }
         .stat-card.taken { border-left: 5px solid #dc3545; }
+        .stat-card.balance { border-left: 5px solid #4f46e5; }
         table { width: 100%; border-collapse: collapse; margin-top: 10px; }
         th, td { text-align: left; padding: 10px; border-bottom: 1px solid #ddd; }
         th { background: #f8f9fa; }
@@ -29,6 +30,10 @@
 
         <!-- Loan Summary -->
         <div class="stats-grid">
+            <div class="stat-card balance">
+                <h4>Available Balance</h4>
+                <h2 id="availableBalanceRs">Rs. 0.00</h2>
+            </div>
             <div class="stat-card given">
                 <h4>Total Receivable (Udhar Diya)</h4>
                 <h2 id="totalGivenRs">Rs. 0.00</h2>

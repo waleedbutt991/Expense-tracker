@@ -16,24 +16,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function fetchDashboardData() {
         try {
-            const [incomeRes, expenseRes] = await Promise.all([
+            const [incomeRes, expenseRes, balanceRes] = await Promise.all([
                 fetch(`${API_BASE_URL}/api/incomes`, { headers: { 'Authorization': `Bearer ${token}` } }),
-                fetch(`${API_BASE_URL}/api/expenses`, { headers: { 'Authorization': `Bearer ${token}` } })
+                fetch(`${API_BASE_URL}/api/expenses`, { headers: { 'Authorization': `Bearer ${token}` } }),
+                fetch(`${API_BASE_URL}/api/balance`, { headers: { 'Authorization': `Bearer ${token}` } })
             ]);
 
-            if (incomeRes.status === 401 || expenseRes.status === 401) {
+            if (incomeRes.status === 401 || expenseRes.status === 401 || balanceRes.status === 401) {
                 logout();
                 return;
             }
 
-            if (incomeRes.ok && expenseRes.ok) {
+            if (incomeRes.ok && expenseRes.ok && balanceRes.ok) {
                 const incomes = await incomeRes.json();
                 const expenses = await expenseRes.json();
+                const balanceData = await balanceRes.json();
 
-                // Totals
+                // Totals (informational — raw sums)
                 const totalIncome = incomes.reduce((sum, item) => sum + item.amount, 0);
                 const totalExpense = expenses.reduce((sum, item) => sum + item.amount, 0);
-                const netBalance = totalIncome - totalExpense;
+
+                // Net Balance comes from the backend — the single source of truth,
+                // used on both the Dashboard and the Loans page so they always match.
+                const netBalance = balanceData.balance;
 
                 document.getElementById('totalIncomeRs').innerText = `Rs. ${totalIncome.toFixed(2)}`;
                 document.getElementById('totalExpenseRs').innerText = `Rs. ${totalExpense.toFixed(2)}`;
@@ -58,7 +63,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const datalist = document.getElementById(datalistId);
         if (!datalist) return;
 
-        // Unique & Case-Insensitive set
         const uniqueNames = [];
         const seen = new Set();
 
@@ -123,6 +127,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 headInput.value = '';
                 amountInput.value = '';
                 fetchDashboardData();
+            } else {
+                const err = await response.json().catch(() => ({}));
+                alert(err.detail || "Could not save income.");
             }
         } catch (e) {
             console.error("Save Income Error:", e);
@@ -160,6 +167,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 itemInput.value = '';
                 amountInput.value = '';
                 fetchDashboardData();
+            } else {
+                const err = await response.json().catch(() => ({}));
+                alert(err.detail || "Could not save expense.");
             }
         } catch (e) {
             console.error("Save Expense Error:", e);

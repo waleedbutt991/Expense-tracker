@@ -8,6 +8,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     const isLocal = window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
     const API_BASE_URL = isLocal ? "http://127.0.0.1:8000" : "";
 
+    async function fetchBalance() {
+        try {
+            const res = await fetch(`${API_BASE_URL}/api/balance`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) {
+                const data = await res.json();
+                document.getElementById('availableBalanceRs').innerText = `Rs. ${data.balance.toFixed(2)}`;
+            }
+        } catch (err) {
+            console.error("Balance fetch error:", err);
+        }
+    }
+
     async function fetchLoans() {
         try {
             const res = await fetch(`${API_BASE_URL}/api/loans`, {
@@ -89,6 +103,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                 document.getElementById('personName').value = '';
                 document.getElementById('loanAmount').value = '';
                 fetchLoans();
+                fetchBalance();
+            } else {
+                const err = await res.json().catch(() => ({}));
+                alert(err.detail || "Could not save loan entry.");
             }
         } catch (e) {
             console.error("Save Loan Error:", e);
@@ -106,6 +124,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             if (res.ok) {
                 fetchLoans();
+                fetchBalance();
+            } else {
+                const err = await res.json().catch(() => ({}));
+                alert(err.detail || "Could not settle this loan.");
             }
         } catch (e) {
             console.error("Settle loan error:", e);
@@ -113,4 +135,5 @@ document.addEventListener('DOMContentLoaded', async () => {
     };
 
     fetchLoans();
+    fetchBalance();
 });

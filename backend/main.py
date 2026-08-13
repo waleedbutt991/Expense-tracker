@@ -62,6 +62,7 @@ class ExpenseResponse(BaseModel):
     item_name: str
     amount: float
     payment_mode: str
+    status: str
     created_at: datetime
     class Config:
         orm_mode = True
@@ -80,6 +81,24 @@ class LoanResponse(BaseModel):
     created_at: datetime
     class Config:
         orm_mode = True
+
+# --- Balance Helper ---
+def calculate_balance(db: Session, user_id: int) -> float:
+    incomes = db.query(models.Income).filter(models.Income.user_id == user_id).all()
+    expenses = db.query(models.Expense).filter(models.Expense.user_id == user_id).all()
+    loans = db.query(models.Loan).filter(models.Loan.user_id == user_id).all()
+
+    total_income = sum(i.amount for i in incomes)
+    total_cash_expense = sum(e.amount for e in expenses if e.payment_mode == "cash")
+    total_cleared_credit_expense = sum(e.amount for e in expenses if e.payment_mode == "credit" and e.status == "cleared")
+    total_given_pending = sum(l.amount for l in loans if l.loan_type == "given" and l.status == "pending")
+    total_taken_pending = sum(l.amount for l in loans if l.loan_type == "taken" and l.status == "pending")
+
+    return total_income - total_cash_expense - total_cleared_credit_expense - total_given_pending + total_taken_pending
+
+@app.get("/api/balance")
+def get_balance(current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
+    return {"balance": calculate_balance(db, current_user.id)}
 
 # --- Auth ---
 @app.get("/")
@@ -126,34 +145,61 @@ def get_incomes(current_user: models.User = Depends(auth.get_current_user), db: 
 # --- Expenses ---
 @app.post("/api/expenses", response_model=ExpenseResponse)
 def create_expense(expense: ExpenseCreate, current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
-    db_expense = models.Expense(item_name=expense.item_name, amount=expense.amount, payment_mode=expense.payment_mode, user_id=current_user.id)
+    if expense.payment_mode == "cash":
+        balance = calculate_balance(db, current_user.id)
+        if expense.amount > balance:
+            raise HTTPException(status_code=400, detail="Insufficient balance for this expense")
+        expense_status = "paid"
+    else:
+        expense_status = "pending"  # credit purchase = liability, not a cash outflow yet
+
+    db_expense = models.Expense(item_name=expense.item_name, amount=expense.amount, payment_mode=expense.payment_mode, status=expense_status, user_id=current_user.id)
     db.add(db_expense)
     db.commit()
     db.refresh(db_expense)
     return db_expense
 
-@app.get("/api/expenses", response_model=List[ExpenseResponse])
-def get_expenses(current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
-    return db.query(models.Expense).filter(models.Expense.user_id == current_user.id).all()
+@app.put("/api/expenses/{expense_id}/clear")
+def clear_expense(expense_id: int, current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
+    expense = db.query(models.Expense).filter(models.Expense.id == expense_id, models.Expense.user_id == current_user.id).first()
+    if not expense:
+        raise HTTPException(status_code=404, detail="Expense not found")
+    if expense.payment_mode != "credit" or expense.status != "pending":
+        raise HTTPException(status_code=400, detail="Only pending credit expenses can be cleared")
+
+    balance = calculate_balance(db, current_user.id)
+    if expense.amount > balance:
+        raise HTTPException(status_code=400, detail="Insufficient balance to clear this liability")
+
+    expense.status = "cleared"
+    db.commit()
+    return {"status": "success"}
 
 # --- Loans Endpoints ---
 @app.post("/api/loans", response_model=LoanResponse)
 def create_loan(loan: LoanCreate, current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
+    if loan.loan_type == "given":
+        balance = calculate_balance(db, current_user.id)
+        if loan.amount > balance:
+            raise HTTPException(status_code=400, detail="Insufficient balance to give this loan")
+
     db_loan = models.Loan(person_name=loan.person_name, amount=loan.amount, loan_type=loan.loan_type, user_id=current_user.id)
     db.add(db_loan)
     db.commit()
     db.refresh(db_loan)
     return db_loan
 
-@app.get("/api/loans", response_model=List[LoanResponse])
-def get_loans(current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
-    return db.query(models.Loan).filter(models.Loan.user_id == current_user.id).all()
-
 @app.put("/api/loans/{loan_id}/settle")
 def settle_loan(loan_id: int, current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
     loan = db.query(models.Loan).filter(models.Loan.id == loan_id, models.Loan.user_id == current_user.id).first()
     if not loan:
         raise HTTPException(status_code=404, detail="Loan record not found")
+
+    if loan.loan_type == "taken":
+        balance = calculate_balance(db, current_user.id)
+        if loan.amount > balance:
+            raise HTTPException(status_code=400, detail="Insufficient balance to repay this loan")
+
     loan.status = "settled"
     db.commit()
     return {"status": "success"}
