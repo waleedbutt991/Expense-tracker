@@ -158,7 +158,9 @@ def create_expense(expense: ExpenseCreate, current_user: models.User = Depends(a
     db.commit()
     db.refresh(db_expense)
     return db_expense
-
+@app.get("/api/expenses", response_model=List[ExpenseResponse])
+def get_expenses(current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
+    return db.query(models.Expense).filter(models.Expense.user_id == current_user.id).all()
 @app.put("/api/expenses/{expense_id}/clear")
 def clear_expense(expense_id: int, current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
     expense = db.query(models.Expense).filter(models.Expense.id == expense_id, models.Expense.user_id == current_user.id).first()
@@ -188,7 +190,9 @@ def create_loan(loan: LoanCreate, current_user: models.User = Depends(auth.get_c
     db.commit()
     db.refresh(db_loan)
     return db_loan
-
+@app.get("/api/loans", response_model=List[LoanResponse])
+def get_loans(current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
+    return db.query(models.Loan).filter(models.Loan.user_id == current_user.id).all()
 @app.put("/api/loans/{loan_id}/settle")
 def settle_loan(loan_id: int, current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
     loan = db.query(models.Loan).filter(models.Loan.id == loan_id, models.Loan.user_id == current_user.id).first()
