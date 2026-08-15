@@ -19,6 +19,9 @@
         .badge-settled { color: #28a745; font-weight: bold; }
         .btn-settle { background: #28a745; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; }
         .mode-select { padding: 8px; border-radius: 4px; border: 1px solid #ccc; width: 100%; margin-top: 5px; margin-bottom: 10px; }
+        .filter-inline { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+        .filter-inline select { flex: 1; }
+        #monthlyReportResult { display: none; margin-top: 15px; }
     </style>
 </head>
 <body>
@@ -62,22 +65,31 @@
             </table>
         </div>
 
-        <!-- Multi-Month Savings Report -->
+        <!-- Multi-Month Report Filter (on-demand, not shown by default) -->
         <div class="card">
-            <h3>🗓️ Last Few Months' Savings</h3>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Month</th>
-                        <th>Income</th>
-                        <th>Savings</th>
-                        <th>Saving %</th>
-                    </tr>
-                </thead>
-                <tbody id="monthlyReportTableBody">
-                    <tr><td colspan="4" style="text-align:center;">Loading...</td></tr>
-                </tbody>
-            </table>
+            <h3>🗓️ Past Months' Savings Report</h3>
+            <div class="filter-inline">
+                <select id="monthsFilter" class="mode-select" style="margin:0;">
+                    <option value="3">Last 3 Months</option>
+                    <option value="6" selected>Last 6 Months</option>
+                    <option value="12">Last 12 Months</option>
+                </select>
+                <button class="btn-primary" style="width:auto; white-space:nowrap;" onclick="loadMonthlyReport()">View Report</button>
+            </div>
+            <div id="monthlyReportResult">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Income</th>
+                            <th>Savings</th>
+                            <th>Saving %</th>
+                        </tr>
+                    </thead>
+                    <tbody id="monthlyReportTableBody">
+                    </tbody>
+                </table>
+            </div>
         </div>
 
         <!-- Add Deposit/Withdrawal -->

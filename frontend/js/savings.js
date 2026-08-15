@@ -31,19 +31,22 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    async function fetchMonthlyReport() {
+    // On-demand multi-month report (only runs when "View Report" button is clicked)
+    window.loadMonthlyReport = async function() {
+        const months = document.getElementById('monthsFilter').value;
         try {
-            const res = await fetch(`${API_BASE_URL}/api/savings/monthly-report?months=6`, {
+            const res = await fetch(`${API_BASE_URL}/api/savings/monthly-report?months=${months}`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             if (res.ok) {
                 const data = await res.json();
                 renderMonthlyReport(data);
+                document.getElementById('monthlyReportResult').style.display = 'block';
             }
         } catch (err) {
             console.error("Monthly report error:", err);
         }
-    }
+    };
 
     function renderMonthlyReport(rows) {
         const tbody = document.getElementById('monthlyReportTableBody');
@@ -130,7 +133,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('savingsNote').value = '';
                 fetchSavings();
                 fetchSummary();
-                fetchMonthlyReport();
             } else {
                 const err = await res.json().catch(() => ({}));
                 alert(err.detail || "Could not save this transaction.");
@@ -152,7 +154,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (res.ok) {
                 fetchSavings();
                 fetchSummary();
-                fetchMonthlyReport();
             } else {
                 const err = await res.json().catch(() => ({}));
                 alert(err.detail || "Could not redeposit this amount.");
@@ -164,5 +165,4 @@ document.addEventListener('DOMContentLoaded', () => {
 
     fetchSavings();
     fetchSummary();
-    fetchMonthlyReport();
 });
