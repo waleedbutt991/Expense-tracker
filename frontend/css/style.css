@@ -20,6 +20,22 @@
   --bg-grad-2: #fdf4ff;
   --text-dark: #1e1b4b;
   --text-muted: #6b7280;
+  --card-bg: rgba(255, 255, 255, 0.95);
+  --input-bg: #fafaff;
+  --input-border: #e0e7ff;
+}
+
+/* Dark Mode Brightness Override */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-grad-1: #f0f3ff;
+    --bg-grad-2: #fdf5ff;
+    --text-dark: #0f172a;
+    --text-muted: #475569;
+    --card-bg: #ffffff;
+    --input-bg: #f8fafc;
+    --input-border: #cbd5e1;
+  }
 }
 
 body {
@@ -61,12 +77,12 @@ body {
 
 /* Auth & Form Cards */
 .card {
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--card-bg);
   backdrop-filter: blur(6px);
   padding: 22px;
   border-radius: 18px;
   box-shadow: 0 10px 25px -8px rgba(99, 102, 241, 0.25), 0 2px 6px rgba(0,0,0,0.04);
-  border: 1px solid rgba(255,255,255,0.6);
+  border: 1px solid rgba(255,255,255,0.8);
   margin-bottom: 20px;
 }
 
@@ -98,10 +114,11 @@ label {
 input, select {
   width: 100%;
   padding: 11px;
-  border: 1.5px solid #e0e7ff;
+  border: 1.5px solid var(--input-border);
   border-radius: 10px;
   font-size: 15px;
-  background: #fafaff;
+  background: var(--input-bg);
+  color: var(--text-dark);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -139,7 +156,7 @@ input:focus, select:focus {
 }
 
 .summary-card {
-  background: white;
+  background: #ffffff;
   padding: 14px;
   border-radius: 14px;
   text-align: center;
@@ -155,6 +172,7 @@ input:focus, select:focus {
 .summary-card h4 {
   font-size: 16px;
   margin-top: 5px;
+  color: var(--text-dark);
 }
 
 .text-green { color: var(--success); font-weight: 700; }
@@ -166,11 +184,12 @@ input:focus, select:focus {
   display: flex;
   justify-content: space-between;
   padding: 12px 4px;
-  border-bottom: 1px dashed #e0e7ff;
+  border-bottom: 1px dashed #cbd5e1;
+  color: var(--text-dark);
 }
 
 .record-item:hover {
-  background: #fafaff;
+  background: #f1f5f9;
   border-radius: 8px;
 }
 
@@ -204,12 +223,6 @@ input:focus, select:focus {
   font-weight: bold;
   cursor: pointer;
   transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.12s ease;
-}
-
-.btn-primary,
-.btn-secondary,
-.btn-green,
-.btn-red {
   width: 100%;
   margin-top: 8px;
 }
