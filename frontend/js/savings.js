@@ -31,6 +31,36 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    async function fetchMonthlyReport() {
+        try {
+            const res = await fetch(`${API_BASE_URL}/api/savings/monthly-report?months=6`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) {
+                const data = await res.json();
+                renderMonthlyReport(data);
+            }
+        } catch (err) {
+            console.error("Monthly report error:", err);
+        }
+    }
+
+    function renderMonthlyReport(rows) {
+        const tbody = document.getElementById('monthlyReportTableBody');
+        if (rows.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">No data found.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = rows.map(r => `
+            <tr>
+                <td>${r.month_label}</td>
+                <td>Rs. ${r.total_income.toFixed(2)}</td>
+                <td>Rs. ${r.net_savings.toFixed(2)}</td>
+                <td><strong>${r.savings_percentage}%</strong></td>
+            </tr>
+        `).join('');
+    }
+
     async function fetchSavings() {
         try {
             const res = await fetch(`${API_BASE_URL}/api/savings`, {
@@ -100,6 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('savingsNote').value = '';
                 fetchSavings();
                 fetchSummary();
+                fetchMonthlyReport();
             } else {
                 const err = await res.json().catch(() => ({}));
                 alert(err.detail || "Could not save this transaction.");
@@ -121,6 +152,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (res.ok) {
                 fetchSavings();
                 fetchSummary();
+                fetchMonthlyReport();
             } else {
                 const err = await res.json().catch(() => ({}));
                 alert(err.detail || "Could not redeposit this amount.");
@@ -132,4 +164,5 @@ document.addEventListener('DOMContentLoaded', () => {
 
     fetchSavings();
     fetchSummary();
+    fetchMonthlyReport();
 });

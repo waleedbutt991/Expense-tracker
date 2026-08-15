@@ -320,3 +320,49 @@ def savings_summary(current_user: models.User = Depends(auth.get_current_user), 
         "savings_percentage": round(percentage, 2),
         "savings_pot_balance": calculate_savings_pot(db, current_user.id)
     }
+
+@app.get("/api/savings/monthly-report")
+def savings_monthly_report(months: int = 6, current_user: models.User = Depends(auth.get_current_user), db: Session = Depends(database.get_db)):
+    now = datetime.utcnow()
+    report = []
+
+    year = now.year
+    month = now.month
+
+    for _ in range(months):
+        month_start = datetime(year, month, 1)
+        last_day = calendar.monthrange(year, month)[1]
+        month_end = datetime(year, month, last_day, 23, 59, 59)
+
+        incomes_this_month = db.query(models.Income).filter(
+            models.Income.user_id == current_user.id,
+            models.Income.created_at >= month_start,
+            models.Income.created_at <= month_end
+        ).all()
+
+        savings_this_month = db.query(models.Savings).filter(
+            models.Savings.user_id == current_user.id,
+            models.Savings.created_at >= month_start,
+            models.Savings.created_at <= month_end
+        ).all()
+
+        total_income = sum(i.amount for i in incomes_this_month)
+        total_deposits = sum(s.amount for s in savings_this_month if s.txn_type == "deposit")
+        total_withdrawals = sum(s.amount for s in savings_this_month if s.txn_type == "withdrawal")
+        net_savings = total_deposits - total_withdrawals
+
+        percentage = (net_savings / total_income * 100) if total_income > 0 else 0
+
+        report.append({
+            "month_label": month_start.strftime("%B %Y"),
+            "total_income": total_income,
+            "net_savings": net_savings,
+            "savings_percentage": round(percentage, 2)
+        })
+
+        month -= 1
+        if month == 0:
+            month = 12
+            year -= 1
+
+    return report
